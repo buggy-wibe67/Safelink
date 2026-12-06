@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/safelink/branding/legal.dart';
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -64,6 +65,7 @@ abstract class PlatformInfos {
       context: context,
       children: [
         Text(l10n.versionWithNumber(version)),
+        ...safeLinkAboutChildren(context),
         TextButton.icon(
           onPressed: () => launchUrlString(AppConfig.sourceCodeUrl),
           icon: const Icon(Icons.source_outlined),
@@ -103,6 +105,7 @@ abstract class PlatformInfos {
         ),
       ),
       applicationName: AppSettings.applicationName.value,
+      applicationLegalese: 'AGPL-3.0-or-later — FluffyChat & SafeLink',
     );
   }
 }

@@ -6,6 +6,7 @@
 import 'dart:convert';
 
 import 'package:async/async.dart';
+import 'package:fluffychat/safelink/safelink_config.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -29,7 +30,9 @@ enum AppSettings<T> {
   unifiedPushEndpoint<String>('chat.fluffy.unifiedpush.endpoint', ''),
   pushNotificationsGatewayUrl<String>(
     'pushNotificationsGatewayUrl',
-    'https://push.fluffychat.im/_matrix/push/v1/notify',
+    // SafeLink : pas de passerelle push tierce par défaut (à fournir par
+    // l'hébergeur, ex. Sygnal). Les notifications locales restent actives.
+    '',
   ),
   pushNotificationsPusherFormat<String>(
     'pushNotificationsPusherFormat',
@@ -52,25 +55,34 @@ enum AppSettings<T> {
   ),
   displayChatDetailsColumn('chat.fluffy.display_chat_details_column', false),
   // AppConfig-mirrored settings
-  applicationName<String>('chat.fluffy.application_name', 'FluffyChat'),
-  defaultHomeserver<String>('chat.fluffy.default_homeserver', 'matrix.org'),
+  applicationName<String>(
+    'chat.fluffy.application_name',
+    SafeLinkConfig.applicationName,
+  ),
+  defaultHomeserver<String>(
+    'chat.fluffy.default_homeserver',
+    SafeLinkConfig.homeserver,
+  ),
   // colorSchemeSeed stored as ARGB int
-  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFF5625BA),
+  colorSchemeSeedInt<int>('chat.fluffy.color_scheme_seed', 0xFF0E7C86),
   emojiSuggestionLocale<String>('emoji_suggestion_locale', ''),
   enableSoftLogout<bool>('chat.fluffy.enable_soft_logout', true),
   enableMatrixNativeOIDC<bool>('chat.fluffy.enable_matrix_native_oidc', true),
-  presetHomeserver<String>('chat.fluffy.preset_homeserver', ''),
+  presetHomeserver<String>(
+    'chat.fluffy.preset_homeserver',
+    SafeLinkConfig.presetHomeserver,
+  ),
   welcomeText<String>('chat.fluffy.welcome_text', ''),
-  website<String>('chat.fluffy.website_url', 'https://fluffychat.im'),
+  website<String>('chat.fluffy.website_url', SafeLinkConfig.sourceCodeUrl),
   logoUrl<String>(
     'chat.fluffy.logo_url',
-    'https://fluffychat.im/assets/favicon.png',
+    '${SafeLinkConfig.sourceCodeUrl}/raw/main/tools/branding/safelink_logo_512.png',
   ),
   privacyPolicy<String>(
     'chat.fluffy.privacy_policy_url',
-    'https://fluffychat.im/privacy',
+    '${SafeLinkConfig.docsUrl}/PRIVACY.md',
   ),
-  tos<String>('chat.fluffy.tos_url', 'https://fluffychat.im/tos'),
+  tos<String>('chat.fluffy.tos_url', '${SafeLinkConfig.docsUrl}/PRIVACY.md'),
   sendTimelineEventTimeout<int>('chat.fluffy.send_timeline_event_timeout', 15),
   webNotificationSound<bool>('chat.fluffy.web_notification_sound', true),
   chatFilter<String>('chat.fluffy.chat_filter', 'allChats'),
@@ -81,7 +93,8 @@ enum AppSettings<T> {
   benchmarksInLogs<bool>('chat.fluffy.benchmarks_in_logs', false),
   autoSendErrorReports<bool?>('chat.fluffy.auto_send_eror_reports', null),
   knownErrorHashes<List<String>>('chat.fluffy.known_crash_hashes', []),
-  checkForUpdates<bool>('chat.fluffy.check_for_updates', true),
+  // SafeLink : pas de requête automatique vers GitHub.
+  checkForUpdates<bool>('chat.fluffy.check_for_updates', false),
   lastUpdateCheckDate<String>('chat.fluffy.last_update_check_date', ''),
   fallbackLiveKitInstance<String>('chat.fluffy.fallback_live_kit_instance', '');
 
@@ -152,6 +165,9 @@ enum AppSettings<T> {
       } catch (e) {
         Logs().v('[ConfigLoader] config.json not found', e);
       }
+    } else {
+      // SafeLink : fichier de configuration local pour l'auto-hébergement.
+      _platformConfiguration = SafeLinkConfig.loadDesktopConfiguration();
     }
 
     return store;
