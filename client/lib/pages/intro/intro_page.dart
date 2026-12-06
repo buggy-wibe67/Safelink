@@ -6,6 +6,7 @@
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/pages/intro/flows/restore_backup_flow.dart';
+import 'package:fluffychat/safelink/branding/safelink_strings.dart';
 import 'package:fluffychat/utils/platform_infos.dart';
 import 'package:fluffychat/widgets/layouts/login_scaffold.dart';
 import 'package:fluffychat/widgets/matrix.dart';
@@ -125,7 +126,7 @@ class IntroPage extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            L10n.of(context).appSubtitle,
+                            SafeLinkStrings.of(context).tagline,
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 20),
                           ),
@@ -133,7 +134,8 @@ class IntroPage extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 24),
                             child: Text(
-                              welcomeText ?? L10n.of(context).appDescription,
+                              welcomeText ??
+                                  SafeLinkStrings.of(context).description,
                               textAlign: TextAlign.center,
                             ),
                           ),
