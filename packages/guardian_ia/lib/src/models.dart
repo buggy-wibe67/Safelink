@@ -1,21 +1,29 @@
-/// Modèles de données du moteur Guardian IA.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 SafeLink contributors
+
+/// Types de base du moteur Guardian IA.
 ///
-/// Ces types ne dépendent d'aucun SDK Matrix : le client (fork FluffyChat)
-/// convertit ses événements déchiffrés en [GuardianMessage] *sur l'appareil*.
+/// Aucun de ces types ne dépend du SDK Matrix : le client convertit ses
+/// événements déchiffrés *sur l'appareil* en [GuardianMessage].
 library;
 
 /// Sens du message par rapport à l'utilisateur protégé.
 enum MessageDirection { incoming, outgoing }
 
-/// Catégories de risque détectées.
+/// Catégories de risque.
+///
+/// Il n'existe volontairement aucune catégorie liée à l'identité,
+/// l'orientation sexuelle, la religion, les opinions ou les confidences :
+/// ces sujets ne sont jamais un risque en soi.
 enum RiskCategory {
-  harassment, // harcèlement, insultes
-  threat, // menaces de violence
-  selfHarm, // détresse, automutilation
-  sexualContent, // contenu sexuel
-  grooming, // manipulation / mise en confiance d'un mineur
-  personalData, // partage de données personnelles
-  scam, // arnaque, hameçonnage
+  harassment,
+  threat,
+  selfHarm,
+  sexualContent,
+  grooming,
+  blackmail,
+  personalData,
+  scam,
 }
 
 /// Gravité d'un signal, ordonnée.
@@ -23,39 +31,60 @@ enum Severity { low, medium, high, critical }
 
 extension SeverityOrder on Severity {
   bool operator >=(Severity other) => index >= other.index;
+  bool operator >(Severity other) => index > other.index;
+  Severity bump() =>
+      Severity.values[(index + 1).clamp(0, Severity.values.length - 1)];
   static Severity max(Severity a, Severity b) => a.index >= b.index ? a : b;
 }
 
-/// Message soumis à l'analyse. Le texte est déjà déchiffré localement ;
-/// il n'est jamais persisté ni transmis par le moteur.
+/// Origine des données analysées. En v0.2, seul [synthetic] est utilisé
+/// pour les moteurs expérimentaux (Ollama).
+enum DataScope { synthetic, real }
+
+/// Message soumis à l'analyse. Le texte est déjà en clair sur l'appareil ;
+/// le moteur ne le persiste pas et ne le transmet pas.
 class GuardianMessage {
   final String text;
   final MessageDirection direction;
 
-  /// Identifiant opaque de la conversation (ex. hachage du room id), utile
-  /// pour une politique contextuelle. Optionnel.
-  final String? conversationKey;
+  /// Identifiant opaque de l'expéditeur (ex. hachage salé de l'ID Matrix),
+  /// utilisé uniquement pour le contexte (répétition, routage des alertes).
+  final String? senderKey;
+  final DateTime? timestamp;
 
   const GuardianMessage({
     required this.text,
     required this.direction,
-    this.conversationKey,
+    this.senderKey,
+    this.timestamp,
   });
 }
 
-/// Un signal de risque produit par une règle ou par le LLM local.
+/// Modificateur contextuel appliqué à un signal (pour l'explicabilité).
+class Modifier {
+  final String id;
+  final double factor;
+  final String description;
+  const Modifier(this.id, this.factor, this.description);
+  @override
+  String toString() => '$id×$factor';
+}
+
+/// Un signal de risque produit par un moteur.
 class RiskSignal {
   final RiskCategory category;
   final Severity severity;
 
-  /// Confiance entre 0 et 1.
+  /// Confiance entre 0 et 1, après modificateurs.
   final double confidence;
 
-  /// Origine : identifiant de règle (`rule:…`) ou `llm:<modèle>`.
+  /// Origine : `rule:<id>`, `context:<id>`, `classifier:<id>`, `llm:<id>`.
   final String source;
 
-  /// Explication courte, sans recopier le message.
+  /// Explication courte, qui ne recopie jamais le message.
   final String reason;
+
+  final List<Modifier> modifiers;
 
   const RiskSignal({
     required this.category,
@@ -63,49 +92,101 @@ class RiskSignal {
     required this.confidence,
     required this.source,
     required this.reason,
+    this.modifiers = const [],
   });
+
+  RiskSignal copyWith({
+    Severity? severity,
+    double? confidence,
+    List<Modifier>? modifiers,
+  }) =>
+      RiskSignal(
+        category: category,
+        severity: severity ?? this.severity,
+        confidence: (confidence ?? this.confidence).clamp(0.0, 1.0),
+        source: source,
+        reason: reason,
+        modifiers: modifiers ?? this.modifiers,
+      );
+
+  bool get isFromLlm => source.startsWith('llm:');
 
   @override
   String toString() =>
-      'RiskSignal($category, $severity, ${confidence.toStringAsFixed(2)}, $source)';
+      'RiskSignal(${category.name}, ${severity.name}, ${confidence.toStringAsFixed(2)}, $source, $modifiers)';
 }
 
 /// Action recommandée au client.
 enum GuardianAction {
-  /// Rien à signaler.
-  allow,
+  /// Aucun signal retenu. Cela NE signifie PAS que le message est sûr.
+  none,
 
-  /// Afficher un avertissement discret.
-  warn,
+  /// Signaux faibles ou contradictoires : le moteur s'abstient.
+  abstain,
 
-  /// Message sortant : demander confirmation avant envoi.
-  /// Message entrant : masquer derrière un écran « afficher quand même ».
+  /// Information discrète (ex. « tu partages ton numéro »).
+  inform,
+
+  /// Sortant : confirmation avant envoi. Entrant : contenu masqué avec
+  /// bouton « Afficher quand même ».
   confirmOrHide,
 
-  /// Bloquer localement et proposer de l'aide / de signaler.
-  block,
+  /// Contenu masqué localement + aide et signalement proposés.
+  protect,
+}
+
+extension GuardianActionOrder on GuardianAction {
+  bool operator >=(GuardianAction other) => index >= other.index;
+}
+
+/// Mode d'analyse effectivement utilisé.
+enum AnalysisMode {
+  rulesOnly,
+  rulesAndClassifier,
+  rulesAndLocalAi,
+  unavailable
 }
 
 /// Verdict final du moteur.
 class GuardianVerdict {
   final GuardianAction action;
+
+  /// Proposer des ressources d'aide (détresse). N'empêche jamais l'envoi.
+  final bool offerSupport;
+
+  /// Le verdict pourrait justifier une alerte à un adulte de confiance,
+  /// sous réserve des paramètres de confidentialité et du routage.
+  final bool escalationCandidate;
+
   final Severity? maxSeverity;
   final List<RiskSignal> signals;
 
-  /// Indique que l'analyse LLM a échoué ou était indisponible et que seul
-  /// le moteur de règles a été utilisé.
+  /// Incertitude globale entre 0 (sûr de son verdict) et 1.
+  final double uncertainty;
+
+  final AnalysisMode mode;
+
+  /// Un moteur demandé était indisponible ou a échoué.
   final bool degraded;
 
   const GuardianVerdict({
     required this.action,
     required this.signals,
+    this.offerSupport = false,
+    this.escalationCandidate = false,
     this.maxSeverity,
+    this.uncertainty = 0,
+    this.mode = AnalysisMode.rulesOnly,
     this.degraded = false,
   });
 
   Set<RiskCategory> get categories => {for (final s in signals) s.category};
 
+  /// Intervention visible pour l'utilisateur (mesure des faux positifs).
+  bool get intervenes => action >= GuardianAction.confirmOrHide || offerSupport;
+
   @override
-  String toString() =>
-      'GuardianVerdict($action, max=$maxSeverity, degraded=$degraded, $signals)';
+  String toString() => 'GuardianVerdict(${action.name}, support=$offerSupport, '
+      'escalade=$escalationCandidate, max=${maxSeverity?.name}, '
+      'incertitude=${uncertainty.toStringAsFixed(2)}, $signals)';
 }

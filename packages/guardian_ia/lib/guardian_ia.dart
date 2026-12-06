@@ -1,14 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 SafeLink contributors
+
 /// Guardian IA — moteur d'analyse locale de SafeLink.
 ///
-/// Composant indépendant du client Matrix : il reçoit du texte déjà déchiffré
-/// sur l'appareil et renvoie un verdict. Il n'a aucune dépendance au SDK
-/// Matrix, ne stocke rien et n'émet aucune requête réseau hors de l'appareil.
+/// Indépendant du client Matrix et de tout moteur d'IA particulier. Il reçoit
+/// du texte déjà déchiffré sur l'appareil et renvoie un verdict ; il ne
+/// stocke rien et n'émet aucune requête hors de l'appareil.
+///
+/// Modules séparés :
+/// * analyse (`analysis/`, `inference/`) ;
+/// * politique de décision (`policy/`) ;
+/// * génération d'alertes (`alerts/`) ;
+/// * paramètres de confidentialité (`privacy/`) ;
+/// * adulte de confiance (`parental/`) ;
+/// * gestion des modèles (`models/`).
 library;
 
-export 'src/default_rules.dart';
+export 'src/alerts/alerts.dart';
+export 'src/analysis/context.dart' show ConversationContext;
+export 'src/analysis/default_rules.dart';
+export 'src/analysis/normalizer.dart';
+export 'src/analysis/rules.dart';
 export 'src/engine.dart';
-export 'src/llm.dart';
+export 'src/inference/embedded_engines.dart';
+export 'src/inference/inference_engine.dart';
+export 'src/inference/ollama_engine.dart';
+export 'src/inference/rule_based_engine.dart';
 export 'src/models.dart';
-export 'src/normalizer.dart';
-export 'src/policy.dart';
-export 'src/rules.dart';
+export 'src/models/model_manager.dart';
+export 'src/parental/trusted_adult.dart';
+export 'src/policy/policy.dart';
+export 'src/privacy/privacy_settings.dart';
