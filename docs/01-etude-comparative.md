@@ -1,5 +1,13 @@
 # 01 — Étude comparative des briques Matrix
 
+> **Mise à jour v0.2 (07/12/2026).** Recommandation appliquée : SafeLink est
+> un fork de FluffyChat **v2.11.6** (commit `6bad490e`). Corrections : à ce
+> tag, le logo FluffyChat est sous **CC-BY-4.0** ; ce sont la mascotte et la
+> bannière qui sont « tous droits réservés ». Tout a été remplacé. Le SDK
+> verrouillé par v2.11.6 est `matrix` **16.0.4** (et non ^18, qui était la
+> branche principale). Les documents 02 à 04 sont remplacés par
+> `ARCHITECTURE.md`, `LICENSES.md` et `UPSTREAM.md` à la racine.
+
 *Données relevées le 6 décembre 2026 directement dans les dépôts sources
 (clone du jour, fichiers `LICENSE*`, en-têtes SPDX, `pubspec.yaml`,
 `CHANGELOG`). À revérifier avant toute décision juridique.*
