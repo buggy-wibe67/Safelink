@@ -376,6 +376,12 @@ void main() {
       expect(s.demoMode, isFalse);
       expect(s.requireConsentFor, contains(RiskCategory.selfHarm));
     });
+    test('clé opaque : stable, salée, sans identifiant en clair', () {
+      final a = opaqueKey('sel1', '@lea:demo');
+      expect(a, opaqueKey('sel1', '@lea:demo'));
+      expect(a, isNot(opaqueKey('sel2', '@lea:demo')));
+      expect(a, isNot(contains('lea')));
+    });
     test('aller-retour JSON', () {
       final s = const PrivacySettings(analysisEnabled: true, demoMode: true);
       final r = PrivacySettings.fromJson(s.toJson());

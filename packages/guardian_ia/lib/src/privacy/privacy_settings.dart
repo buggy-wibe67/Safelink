@@ -6,7 +6,16 @@
 /// confiance). Valeurs par défaut protectrices de la vie privée.
 library;
 
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
+
 import '../models.dart';
+
+/// Clé opaque (hachage salé) d'un identifiant, ex. un ID Matrix : Guardian
+/// ne manipule jamais l'identifiant en clair. Le sel est propre à l'appareil.
+String opaqueKey(String salt, String id) =>
+    sha256.convert(utf8.encode('$salt|$id')).toString().substring(0, 24);
 
 class PrivacySettings {
   /// Analyse locale activée.
