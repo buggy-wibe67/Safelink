@@ -1,0 +1,49 @@
+# SafeLink — instance Matrix privée (v1 : fédération DÉSACTIVÉE).
+# Usage : ./init.sh <nom_de_serveur>  puis  docker compose up -d
+name: safelink-matrix
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: synapse
+      POSTGRES_DB: synapse
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --lc-collate=C --lc-ctype=C"
+    secrets: [pg_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synapse"]
+      interval: 10s
+      retries: 5
+
+  synapse:
+    # Version épinglée : la mise à jour est un acte volontaire (voir docs/04).
+    image: ghcr.io/element-hq/synapse:${SYNAPSE_VERSION:-v1.166.0}
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SYNAPSE_CONFIG_PATH: /data/homeserver.yaml
+    volumes:
+      - ./data:/data
+    networks: [backend]
+    # Seule l'API client est publiée, et uniquement sur la boucle locale :
+    # un reverse proxy TLS (Caddy/nginx) doit être placé devant.
+    # Le port de fédération (8448) n'est JAMAIS publié.
+    ports:
+      - "127.0.0.1:8008:8008"
+
+secrets:
+  pg_password:
+    file: ./secrets/pg_password
+
+volumes:
+  pgdata:
+
+networks:
+  backend:

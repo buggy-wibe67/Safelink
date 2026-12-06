@@ -1,0 +1,17 @@
+name: guardian_ia
+description: >-
+  Moteur d'analyse locale « Guardian IA » de SafeLink. Indépendant du client
+  Matrix : normalisation, règles, politique de décision, adaptateur LLM local
+  (Ollama). Aucune donnée de conversation n'est envoyée à un serveur distant.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dependencies:
+  http: ^1.2.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0
