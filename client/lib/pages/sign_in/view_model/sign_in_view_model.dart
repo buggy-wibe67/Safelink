@@ -10,6 +10,7 @@ import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/pages/sign_in/view_model/model/public_homeserver_data.dart';
 import 'package:fluffychat/pages/sign_in/view_model/sign_in_state.dart';
+import 'package:fluffychat/safelink/safelink_config.dart';
 import 'package:fluffychat/widgets/matrix.dart';
 import 'package:flutter/widgets.dart';
 import 'package:matrix/matrix_api_lite/utils/logs.dart';
@@ -61,6 +62,10 @@ class SignInViewModel extends ValueNotifier<SignInState> {
       name: AppSettings.defaultHomeserver.value,
     );
     try {
+      // SafeLink : pas de liste de serveurs publics (serveur privé).
+      if (SafeLinkConfig.disablePublicServerList) {
+        throw const SafeLinkPrivateServerOnly();
+      }
       final client = await matrixService.getLoginClient();
       final response = await client.httpClient.get(AppConfig.homeserverList);
       final json = jsonDecode(response.body) as Map<String, dynamic>;
