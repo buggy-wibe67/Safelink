@@ -226,6 +226,15 @@ class SettingsView extends StatelessWidget {
                   ? theme.colorScheme.surfaceContainerHigh
                   : null,
             ),
+            // SafeLink : entrée Guardian.
+            ListTile(
+              leading: const Icon(Icons.health_and_safety_outlined),
+              title: const Text('Guardian'),
+              onTap: () => context.go('/rooms/settings/guardian'),
+              tileColor: activeRoute.startsWith('/rooms/settings/guardian')
+                  ? theme.colorScheme.surfaceContainerHigh
+                  : null,
+            ),
             ListTile(
               leading: const Icon(Icons.shield_outlined),
               title: Text(L10n.of(context).security),

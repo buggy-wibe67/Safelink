@@ -21,6 +21,13 @@ publier le port 8448.**
 2. Le listener ne sert que la ressource `client` (pas `federation`).
 3. Le port de fédération n'est pas publié par Docker.
 
+## Test de bout en bout automatisé
+
+`tools/e2ee/run_e2ee_check.sh` démarre une copie éphémère de cette
+configuration (port 18008), avec des limites de débit assouplies **dans la
+copie seulement**. Il vérifie le chiffrement côté base de données. Résultat :
+`docs/reports/e2ee-verification.md`.
+
 ## Vérifié le 06/12/2026 (Synapse v1.166.0, nom `safelink.localhost`)
 
 | Test | Résultat |

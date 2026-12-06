@@ -1,50 +1,136 @@
-/// Façade du moteur : normalisation -> règles (+ LLM local) -> politique.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: 2026 SafeLink contributors
+
+/// Pipeline Guardian : règles → classificateur léger (optionnel) →
+/// modèle contextuel local (optionnel, seulement en cas de doute) →
+/// politique de décision.
 library;
 
-import 'default_rules.dart';
-import 'llm.dart';
+import 'analysis/context.dart';
+import 'inference/inference_engine.dart';
+import 'inference/rule_based_engine.dart';
 import 'models.dart';
-import 'policy.dart';
-import 'rules.dart';
+import 'policy/policy.dart';
+
+enum ContextualTrigger { never, whenUncertain, always }
+
+class EngineReport {
+  final String id;
+  final EngineKind kind;
+  final EngineStatus status;
+  const EngineReport(this.id, this.kind, this.status);
+}
+
+class GuardianStatus {
+  final AnalysisMode bestMode;
+  final List<EngineReport> engines;
+  const GuardianStatus(this.bestMode, this.engines);
+}
 
 class GuardianEngine {
-  final RuleEngine rules;
-  final LlmAnalyzer? llm;
-  final DecisionPolicy policy;
-
-  /// Si vrai, le LLM n'est consulté que lorsque les règles n'ont rien trouvé
-  /// de grave (économie de batterie / latence). Sinon il est toujours appelé.
-  final bool llmOnlyWhenRulesInconclusive;
+  final RuleBasedEngine rules;
+  final GuardianInferenceEngine? classifier;
+  final GuardianInferenceEngine? contextual;
+  final PolicyConfig policyConfig;
+  final ContextualTrigger contextualTrigger;
 
   GuardianEngine({
-    RuleEngine? rules,
-    this.llm,
-    this.policy = const DecisionPolicy(),
-    this.llmOnlyWhenRulesInconclusive = true,
-  }) : rules = rules ?? RuleEngine(defaultFrenchRules());
+    RuleBasedEngine? rules,
+    this.classifier,
+    this.contextual,
+    this.policyConfig = PolicyConfig.teen,
+    this.contextualTrigger = ContextualTrigger.whenUncertain,
+  }) : rules = rules ?? RuleBasedEngine();
 
-  /// Analyse un message localement. Ne persiste ni ne transmet le texte.
-  Future<GuardianVerdict> evaluate(GuardianMessage message) async {
-    if (message.text.trim().isEmpty) {
-      return const GuardianVerdict(action: GuardianAction.allow, signals: []);
-    }
-    final signals = rules.evaluate(message);
-    var degraded = false;
+  DecisionPolicy get policy =>
+      DecisionPolicy(config: policyConfig, isKeywordOnly: rules.isKeywordOnly);
 
-    final rulesConclusive = signals.any((s) => s.severity >= Severity.high);
-    if (llm != null && !(llmOnlyWhenRulesInconclusive && rulesConclusive)) {
-      final llmSignals = await llm!.analyze(message);
-      if (llmSignals == null) {
-        degraded = true;
-      } else {
-        signals.addAll(llmSignals);
-      }
-    }
-    return policy.decide(signals, degraded: degraded);
+  Future<GuardianStatus> status() async {
+    final reports = <EngineReport>[
+      EngineReport(rules.id, rules.kind, await rules.status()),
+      if (classifier case final c?)
+        EngineReport(c.id, c.kind, await c.status()),
+      if (contextual case final c?)
+        EngineReport(c.id, c.kind, await c.status()),
+    ];
+    final ready =
+        reports.where((r) => r.status.isReady).map((r) => r.kind).toSet();
+    final mode = ready.contains(EngineKind.contextual)
+        ? AnalysisMode.rulesAndLocalAi
+        : ready.contains(EngineKind.classifier)
+            ? AnalysisMode.rulesAndClassifier
+            : ready.contains(EngineKind.rules)
+                ? AnalysisMode.rulesOnly
+                : AnalysisMode.unavailable;
+    return GuardianStatus(mode, reports);
   }
 
-  /// Variante synchrone, règles seules (ex. vérification instantanée pendant
-  /// la saisie).
-  GuardianVerdict evaluateRulesOnly(GuardianMessage message) =>
-      policy.decide(rules.evaluate(message));
+  /// Analyse locale d'un message. Ne persiste ni ne transmet le texte.
+  Future<GuardianVerdict> evaluate(
+    GuardianMessage message, {
+    ConversationContext context = ConversationContext.empty,
+    DataScope scope = DataScope.real,
+  }) async {
+    if (message.text.trim().isEmpty) {
+      return const GuardianVerdict(action: GuardianAction.none, signals: []);
+    }
+    final signals = <RiskSignal>[
+      ...rules.evaluateSync(message, context).signals,
+    ];
+    var degraded = false;
+    var mode = AnalysisMode.rulesOnly;
+
+    if (classifier case final c?) {
+      final r = await c.infer(InferenceRequest(
+          message: message,
+          context: context,
+          scope: scope,
+          priorSignals: signals));
+      if (r.ran) {
+        signals.addAll(r.signals);
+        mode = AnalysisMode.rulesAndClassifier;
+      } else {
+        degraded = true;
+      }
+    }
+
+    var contextualAbstained = false;
+    if (contextual case final c?) {
+      final cfg = policyConfig;
+      final uncertain = signals.any((s) =>
+          s.confidence >= cfg.abstainFloor &&
+          s.confidence < cfg.minConfidence + 0.15);
+      final run = switch (contextualTrigger) {
+        ContextualTrigger.never => false,
+        ContextualTrigger.always => true,
+        ContextualTrigger.whenUncertain => uncertain,
+      };
+      if (run) {
+        final r = await c.infer(InferenceRequest(
+            message: message,
+            context: context,
+            scope: scope,
+            priorSignals: signals));
+        if (r.ran) {
+          signals.addAll(r.signals);
+          contextualAbstained = r.abstained;
+          mode = AnalysisMode.rulesAndLocalAi;
+        } else {
+          degraded = true;
+        }
+      }
+    }
+
+    return policy.decide(signals,
+        direction: message.direction,
+        mode: mode,
+        degraded: degraded,
+        contextualAbstained: contextualAbstained);
+  }
+
+  /// Vérification synchrone par les règles seules (pendant la saisie).
+  GuardianVerdict evaluateRulesOnly(GuardianMessage message,
+          [ConversationContext context = ConversationContext.empty]) =>
+      policy.decide(rules.evaluateSync(message, context).signals,
+          direction: message.direction);
 }
