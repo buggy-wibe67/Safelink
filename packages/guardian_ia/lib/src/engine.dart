@@ -10,6 +10,7 @@ import 'analysis/context.dart';
 import 'inference/inference_engine.dart';
 import 'inference/rule_based_engine.dart';
 import 'models.dart';
+import 'policy/decision_engine.dart';
 import 'policy/policy.dart';
 
 enum ContextualTrigger { never, whenUncertain, always }
@@ -42,6 +43,9 @@ class GuardianEngine {
     this.contextualTrigger = ContextualTrigger.whenUncertain,
   }) : rules = rules ?? RuleBasedEngine();
 
+  DecisionEngine get decisionEngine =>
+      DecisionEngine(config: policyConfig, isKeywordOnly: rules.isKeywordOnly);
+
   DecisionPolicy get policy =>
       DecisionPolicy(config: policyConfig, isKeywordOnly: rules.isKeywordOnly);
 
@@ -70,13 +74,18 @@ class GuardianEngine {
     GuardianMessage message, {
     ConversationContext context = ConversationContext.empty,
     DataScope scope = DataScope.real,
+    DecisionInputs? inputs,
   }) async {
+    final decisionInputs = inputs ??
+        DecisionInputs(
+            direction: message.direction, profile: policyConfig.profile);
     if (message.text.trim().isEmpty) {
-      return const GuardianVerdict(action: GuardianAction.none, signals: []);
+      return const GuardianVerdict(action: GuardianAction.none, signals: [])
+          .withDecision(decisionEngine.decide(const [], decisionInputs),
+              ContextAssessment.none);
     }
-    final signals = <RiskSignal>[
-      ...rules.evaluateSync(message, context).signals,
-    ];
+    final analysis = rules.analyze(message, context);
+    final signals = <RiskSignal>[...analysis.signals];
     var degraded = false;
     var mode = AnalysisMode.rulesOnly;
 
@@ -121,11 +130,14 @@ class GuardianEngine {
       }
     }
 
-    return policy.decide(signals,
+    final verdict = policy.decide(signals,
         direction: message.direction,
         mode: mode,
         degraded: degraded,
         contextualAbstained: contextualAbstained);
+    final decision = decisionEngine.decide(signals, decisionInputs,
+        context: analysis.context, contextualAbstained: contextualAbstained);
+    return verdict.withDecision(decision, analysis.context);
   }
 
   /// Vérification synchrone par les règles seules (pendant la saisie).

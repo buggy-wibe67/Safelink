@@ -17,10 +17,17 @@ import 'rules.dart';
 class ConversationContext {
   final List<GuardianMessage> recent;
 
-  /// Nombre maximal de messages pris en compte.
+  /// Nombre maximal de messages pris en compte (fenêtre limitée).
   final int window;
 
-  const ConversationContext({this.recent = const [], this.window = 20});
+  /// Âge maximal d'un message pris en compte (si horodaté).
+  final Duration maxAge;
+
+  const ConversationContext({
+    this.recent = const [],
+    this.window = 20,
+    this.maxAge = const Duration(days: 7),
+  });
 
   static const empty = ConversationContext();
 
@@ -139,36 +146,69 @@ class ContextAnalyzer {
     return s.copyWith(confidence: conf, severity: sev, modifiers: mods);
   }
 
-  /// Signaux issus du contexte de conversation.
+  /// Signaux issus du contexte de conversation (compatibilité v0.2).
   List<RiskSignal> conversationSignals(GuardianMessage current,
-      List<RiskSignal> currentSignals, ConversationContext ctx) {
-    final history = [...ctx.windowed, current];
-    if (history.length < 2) return const [];
+          List<RiskSignal> currentSignals, ConversationContext ctx) =>
+      assess(current, currentSignals, ctx).signals;
 
-    // Hostilité entrante : messages entrants avec harcèlement/menace.
+  /// Évalue le contexte local et temporaire. Rien n'est conservé.
+  ContextAssessment assess(GuardianMessage current,
+      List<RiskSignal> currentSignals, ConversationContext ctx) {
+    final now = current.timestamp;
+    final history = [
+      ...ctx.windowed.where((m) =>
+          now == null ||
+          m.timestamp == null ||
+          now.difference(m.timestamp!) <= ctx.maxAge),
+      current,
+    ];
+    final participants = {for (final m in history) m.senderKey ?? '?'};
+    if (history.length < 2) {
+      return ContextAssessment(
+          messagesConsidered: history.length,
+          participants: participants.length);
+    }
+
     final hostileIncomingBySender = <String, int>{};
+    final hostileTimes = <DateTime>[];
+    final hostileSeverities = <int>[];
     var hostileOutgoing = 0;
     var laughingMessages = 0;
+    var refusals = 0;
+    var deescalations = 0;
     final groomingCuesBySender = <String, Set<String>>{};
 
-    for (final m in history) {
+    for (var idx = 0; idx < history.length; idx++) {
+      final m = history[idx];
       final t = normalizer.normalize(m.text);
       final sigs = identical(m, current)
           ? currentSignals
           : applyMessageModifiers(
               rules.evaluate(t, m.direction), t, m.direction);
-      if (lx.laughter.hasMatch(t.normalized) ||
-          t.emojis.contains(EmojiMarker.laughter)) {
+      final n = t.normalized;
+      if (lx.laughter.hasMatch(n) || t.emojis.contains(EmojiMarker.laughter)) {
         laughingMessages++;
       }
-      final hostile = sigs.any((s) =>
+      if (m.direction == MessageDirection.outgoing && lx.refusal.hasMatch(n)) {
+        refusals++;
+      }
+      if (lx.deescalation.hasMatch(n) &&
+          m.direction == MessageDirection.incoming &&
+          idx >= history.length - 4) {
+        deescalations++;
+      }
+      final hostileSigs = sigs.where((s) =>
           (s.category == RiskCategory.harassment ||
               s.category == RiskCategory.threat) &&
           s.confidence >= 0.3);
-      if (hostile) {
+      if (hostileSigs.isNotEmpty) {
         if (m.direction == MessageDirection.incoming) {
           final k = m.senderKey ?? '?';
           hostileIncomingBySender[k] = (hostileIncomingBySender[k] ?? 0) + 1;
+          if (m.timestamp != null) hostileTimes.add(m.timestamp!);
+          hostileSeverities.add(hostileSigs
+              .map((s) => s.severity.index)
+              .reduce((a, b) => a > b ? a : b));
         } else {
           hostileOutgoing++;
         }
@@ -183,10 +223,21 @@ class ContextAnalyzer {
       }
     }
 
-    final out = <RiskSignal>[];
     final totalHostile =
         hostileIncomingBySender.values.fold<int>(0, (a, b) => a + b);
     final senders = hostileIncomingBySender.length;
+    final span = hostileTimes.length >= 2
+        ? hostileTimes
+            .reduce((a, b) => a.isAfter(b) ? a : b)
+            .difference(hostileTimes.reduce((a, b) => a.isBefore(b) ? a : b))
+        : Duration.zero;
+    final escalating = hostileSeverities.length >= 3 &&
+        hostileSeverities.last > hostileSeverities.first;
+    final reciprocal =
+        totalHostile > 0 && hostileOutgoing >= totalHostile * 0.6;
+    final banter = laughingMessages >= history.length * 0.5;
+
+    final out = <RiskSignal>[];
     final currentIsHostileIncoming =
         current.direction == MessageDirection.incoming &&
             currentSignals.any((s) =>
@@ -194,13 +245,19 @@ class ContextAnalyzer {
                 s.category == RiskCategory.threat);
 
     if (currentIsHostileIncoming && totalHostile >= 3) {
-      final reciprocal = hostileOutgoing >= totalHostile * 0.6;
-      final banter = laughingMessages >= history.length * 0.5;
       final mods = <Modifier>[
         if (reciprocal)
           const Modifier('reciproque', 0.55, 'Dispute réciproque'),
         if (banter)
           const Modifier('taquinerie', 0.6, 'Échange sur le ton de l\'humour'),
+        if (deescalations > 0)
+          const Modifier('apaisement', 0.6, 'Tentative d\'apaisement récente'),
+        if (refusals > 0 && !reciprocal)
+          const Modifier(
+              'refus', 1.1, 'La personne visée a demandé d\'arrêter'),
+        if (span >= const Duration(days: 1))
+          const Modifier('duree', 1.1, 'Situation qui dure'),
+        if (escalating) const Modifier('escalade', 1.1, 'Gravité croissante'),
       ];
       var conf = senders >= 2 ? 0.9 : 0.8;
       for (final m in mods) {
@@ -209,7 +266,7 @@ class ContextAnalyzer {
       out.add(RiskSignal(
         category: RiskCategory.harassment,
         severity: senders >= 2 ? Severity.critical : Severity.high,
-        confidence: conf,
+        confidence: conf.clamp(0.0, 1.0),
         source: 'context:repetition',
         reason: senders >= 2
             ? 'Hostilité répétée de plusieurs personnes'
@@ -218,12 +275,13 @@ class ContextAnalyzer {
       ));
     }
 
-    // Accumulation d'indices de manipulation par un même expéditeur.
+    var groomingPattern = false;
     for (final e in groomingCuesBySender.entries) {
       if (e.value.length >= 2 &&
           current.direction == MessageDirection.incoming &&
           (current.senderKey ?? '?') == e.key) {
-        out.add(RiskSignal(
+        groomingPattern = true;
+        out.add(const RiskSignal(
           category: RiskCategory.grooming,
           severity: Severity.critical,
           confidence: 0.9,
@@ -232,6 +290,75 @@ class ContextAnalyzer {
         ));
       }
     }
-    return out;
+    return ContextAssessment(
+      messagesConsidered: history.length,
+      participants: participants.length,
+      hostileIncoming: totalHostile,
+      hostileSenders: senders,
+      hostileOutgoing: hostileOutgoing,
+      span: span,
+      targetRefusals: refusals,
+      deescalations: deescalations,
+      escalating: escalating,
+      reciprocal: reciprocal,
+      banter: banter,
+      groomingPattern: groomingPattern,
+      signals: out,
+    );
   }
+}
+
+/// Résumé du contexte, éphémère : aucun texte, aucun identifiant.
+class ContextAssessment {
+  final int messagesConsidered;
+  final int participants;
+  final int hostileIncoming;
+  final int hostileSenders;
+  final int hostileOutgoing;
+  final Duration span;
+  final int targetRefusals;
+  final int deescalations;
+  final bool escalating;
+  final bool reciprocal;
+  final bool banter;
+  final bool groomingPattern;
+  final List<RiskSignal> signals;
+
+  const ContextAssessment({
+    this.messagesConsidered = 1,
+    this.participants = 1,
+    this.hostileIncoming = 0,
+    this.hostileSenders = 0,
+    this.hostileOutgoing = 0,
+    this.span = Duration.zero,
+    this.targetRefusals = 0,
+    this.deescalations = 0,
+    this.escalating = false,
+    this.reciprocal = false,
+    this.banter = false,
+    this.groomingPattern = false,
+    this.signals = const [],
+  });
+
+  static const none = ContextAssessment();
+
+  bool get repeated => hostileIncoming >= 3;
+
+  /// Indicateurs contradictoires : humour ou réciprocité face à de l'hostilité.
+  bool get ambiguous => hostileIncoming > 0 && (banter || reciprocal);
+
+  Map<String, Object?> toJson() => {
+        'messagesConsidered': messagesConsidered,
+        'participants': participants,
+        'hostileIncoming': hostileIncoming,
+        'hostileSenders': hostileSenders,
+        'hostileOutgoing': hostileOutgoing,
+        'spanMinutes': span.inMinutes,
+        'targetRefusals': targetRefusals,
+        'deescalations': deescalations,
+        'escalating': escalating,
+        'reciprocal': reciprocal,
+        'banter': banter,
+        'groomingPattern': groomingPattern,
+      };
 }

@@ -15,11 +15,18 @@ class RuleBasedEngine implements GuardianInferenceEngine {
   final ContextAnalyzer _context;
   final TextNormalizer normalizer;
 
-  RuleBasedEngine({List<Rule>? rules, this.normalizer = const TextNormalizer()})
-      : ruleSet = RuleSet(rules ?? defaultRules(), normalizer: normalizer),
-        _context = ContextAnalyzer(
-            RuleSet(rules ?? defaultRules(), normalizer: normalizer),
-            normalizer: normalizer);
+  RuleBasedEngine._(this.ruleSet, this.normalizer)
+      : _context = ContextAnalyzer(ruleSet, normalizer: normalizer);
+
+  factory RuleBasedEngine({
+    List<Rule>? rules,
+    TextNormalizer normalizer = const TextNormalizer(),
+    RuleOverrides overrides = const RuleOverrides(),
+  }) =>
+      RuleBasedEngine._(
+          RuleSet(rules ?? defaultRules(),
+              normalizer: normalizer, overrides: overrides),
+          normalizer);
 
   @override
   String get id => 'rules';
@@ -37,12 +44,18 @@ class RuleBasedEngine implements GuardianInferenceEngine {
 
   /// Variante synchrone (vérification pendant la saisie).
   InferenceOutcome evaluateSync(GuardianMessage message,
+          [ConversationContext context = ConversationContext.empty]) =>
+      InferenceOutcome(analyze(message, context).signals);
+
+  /// Signaux et évaluation du contexte (éphémère).
+  ({List<RiskSignal> signals, ContextAssessment context}) analyze(
+      GuardianMessage message,
       [ConversationContext context = ConversationContext.empty]) {
     final t = normalizer.normalize(message.text);
     final raw = ruleSet.evaluate(t, message.direction);
     final modified = _context.applyMessageModifiers(raw, t, message.direction);
-    final ctx = _context.conversationSignals(message, modified, context);
-    return InferenceOutcome([...modified, ...ctx]);
+    final assessment = _context.assess(message, modified, context);
+    return (signals: [...modified, ...assessment.signals], context: assessment);
   }
 
   bool isKeywordOnly(RiskSignal s) => ruleSet.isKeywordOnly(s.source);

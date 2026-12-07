@@ -7,6 +7,10 @@
 /// événements déchiffrés *sur l'appareil* en [GuardianMessage].
 library;
 
+import 'analysis/context.dart' show ContextAssessment;
+import 'policy/decision_engine.dart' show GuardianDecision;
+import 'taxonomy.dart';
+
 /// Sens du message par rapport à l'utilisateur protégé.
 enum MessageDirection { incoming, outgoing }
 
@@ -86,6 +90,10 @@ class RiskSignal {
 
   final List<Modifier> modifiers;
 
+  /// Catégories de la taxonomie v1 (vide = correspondance par défaut,
+  /// voir `labelsOf`).
+  final Set<GuardianCategory> labels;
+
   const RiskSignal({
     required this.category,
     required this.severity,
@@ -93,6 +101,7 @@ class RiskSignal {
     required this.source,
     required this.reason,
     this.modifiers = const [],
+    this.labels = const {},
   });
 
   RiskSignal copyWith({
@@ -107,6 +116,7 @@ class RiskSignal {
         source: source,
         reason: reason,
         modifiers: modifiers ?? this.modifiers,
+        labels: labels,
       );
 
   bool get isFromLlm => source.startsWith('llm:');
@@ -169,6 +179,12 @@ class GuardianVerdict {
   /// Un moteur demandé était indisponible ou a échoué.
   final bool degraded;
 
+  /// Décision du moteur déterministe v0.3 (`DecisionEngine`).
+  final GuardianDecision? decision;
+
+  /// Évaluation du contexte (éphémère, sans contenu).
+  final ContextAssessment? context;
+
   const GuardianVerdict({
     required this.action,
     required this.signals,
@@ -178,7 +194,24 @@ class GuardianVerdict {
     this.uncertainty = 0,
     this.mode = AnalysisMode.rulesOnly,
     this.degraded = false,
+    this.decision,
+    this.context,
   });
+
+  GuardianVerdict withDecision(
+          GuardianDecision decision, ContextAssessment context) =>
+      GuardianVerdict(
+        action: action,
+        signals: signals,
+        offerSupport: offerSupport,
+        escalationCandidate: escalationCandidate,
+        maxSeverity: maxSeverity,
+        uncertainty: uncertainty,
+        mode: mode,
+        degraded: degraded,
+        decision: decision,
+        context: context,
+      );
 
   Set<RiskCategory> get categories => {for (final s in signals) s.category};
 

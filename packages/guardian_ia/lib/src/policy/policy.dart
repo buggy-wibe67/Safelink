@@ -14,7 +14,8 @@ library;
 
 import '../models.dart';
 
-enum ProtectionProfile { child, teen, adult }
+/// Profils expérimentaux : non validés par des professionnels.
+enum ProtectionProfile { child, youngTeen, teen, adult, custom }
 
 class PolicyConfig {
   final double minConfidence;
@@ -33,6 +34,10 @@ class PolicyConfig {
 
   static const child = PolicyConfig(
       profile: ProtectionProfile.child, minConfidence: 0.5, abstainFloor: 0.3);
+  static const youngTeen = PolicyConfig(
+      profile: ProtectionProfile.youngTeen,
+      minConfidence: 0.5,
+      abstainFloor: 0.3);
   static const teen = PolicyConfig(
       profile: ProtectionProfile.teen, minConfidence: 0.55, abstainFloor: 0.3);
   static const adult = PolicyConfig(
@@ -43,7 +48,9 @@ class PolicyConfig {
 
   static PolicyConfig forProfile(ProtectionProfile p) => switch (p) {
         ProtectionProfile.child => child,
+        ProtectionProfile.youngTeen => youngTeen,
         ProtectionProfile.teen => teen,
+        ProtectionProfile.custom => teen,
         ProtectionProfile.adult => adult,
       };
 }

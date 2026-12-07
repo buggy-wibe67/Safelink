@@ -17,7 +17,7 @@
 library;
 
 export 'src/alerts/alerts.dart';
-export 'src/analysis/context.dart' show ConversationContext;
+export 'src/analysis/context.dart' show ConversationContext, ContextAssessment;
 export 'src/analysis/default_rules.dart';
 export 'src/analysis/normalizer.dart';
 export 'src/analysis/rules.dart';
@@ -29,5 +29,8 @@ export 'src/inference/rule_based_engine.dart';
 export 'src/models.dart';
 export 'src/models/model_manager.dart';
 export 'src/parental/trusted_adult.dart';
+export 'src/policy/decision_engine.dart';
 export 'src/policy/policy.dart';
+export 'src/privacy/privacy_filter.dart';
 export 'src/privacy/privacy_settings.dart';
+export 'src/taxonomy.dart';

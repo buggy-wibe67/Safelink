@@ -42,4 +42,12 @@ final secondPerson = _w(r'tu|te|t|toi|ton|ta|tes|you|your|t es');
 final parentsMention = _w(
     r'tes parents|ta mere|ton pere|ta maman|ton papa|tes profs?|your parents|your mom|your dad');
 
+/// Refus exprimés par la personne visée.
+final refusal = _w(
+    r'arrete|arretez|stop|laisse moi|laissez moi|c est pas drole|ca me blesse|ca me fait mal|j ai peur|lache moi|lachez moi|leave me alone|please stop');
+
+/// Tentatives d'apaisement.
+final deescalation = _w(
+    r'desole|desolee|pardon|excuse moi|je m excuse|je rigolais|c etait pour rire|on se calme|on oublie|sorry|my bad|je retire');
+
 bool matches(RegExp r, String padded) => r.hasMatch(padded.trim());
