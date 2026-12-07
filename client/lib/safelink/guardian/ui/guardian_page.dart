@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:guardian_ia/guardian_ia.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../notification_privacy.dart';
 import '../../safelink_config.dart';
 import '../guardian_service.dart';
 import 'guardian_common.dart';
@@ -200,6 +201,17 @@ class GuardianPage extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              SwitchListTile(
+                title: const Text('Masquer le contenu des notifications'),
+                subtitle: const Text(
+                  'Recommandé : ni texte, ni expéditeur, ni nom de salon sur l\'écran verrouillé.',
+                ),
+                value: SafeLinkNotificationPrivacy.hideContent,
+                onChanged: (v) async {
+                  await SafeLinkNotificationPrivacy.setHideContent(v);
+                  service.refresh();
+                },
               ),
               const _Bullets([
                 'Analyse uniquement sur cet appareil, après déchiffrement normal.',

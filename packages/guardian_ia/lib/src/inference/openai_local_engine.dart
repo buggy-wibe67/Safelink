@@ -80,6 +80,8 @@ class OpenAiLocalEngine implements GuardianInferenceEngine {
               'temperature': 0,
               'max_tokens': maxTokens,
               'response_format': {'type': 'json_object'},
+              // Modèles « à réflexion » (Qwen3) : réponse directe.
+              'chat_template_kwargs': {'enable_thinking': false},
               'messages': [
                 {'role': 'system', 'content': OllamaEngine.systemPrompt},
                 {

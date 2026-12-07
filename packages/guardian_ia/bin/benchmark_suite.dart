@@ -69,7 +69,8 @@ Future<void> main(List<String> args) async {
         DecisionInputs(direction: i.message.direction, profile: config.profile);
 
     final rulesEngine = GuardianEngine(policyConfig: config);
-    reports.add(await runBenchmark('règles', s, items, (i) async {
+    final ruleItems = items;
+    reports.add(await runBenchmark('règles', s, ruleItems, (i) async {
       final v = await rulesEngine.evaluate(i.message,
           context: i.context, scope: DataScope.synthetic, inputs: inputs(i));
       return v.decision!;
@@ -97,7 +98,11 @@ Future<void> main(List<String> args) async {
         reports.add(BenchmarkReport('LLM $llmName', s, const [],
             available: false, note: st.toString()));
       } else {
-        final subset = items.take(llmLimit).toList();
+        // Échantillon réparti sur tout le jeu (un scénario sur n), déterministe.
+        final stride = (items.length / llmLimit).ceil().clamp(1, items.length);
+        final subset = [
+          for (var k = 0; k < items.length; k += stride) items[k],
+        ];
         var failures = 0;
         reports.add(
             await runBenchmark('LLM seul ($llmName)', s, subset, (i) async {

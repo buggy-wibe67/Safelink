@@ -1,0 +1,818 @@
+[
+  {
+    "engine": "règles",
+    "split": "test",
+    "available": true,
+    "n": 503,
+    "positives": 192,
+    "negatives": 223,
+    "protective": {
+      "tp": 45,
+      "fp": 0,
+      "fn": 147,
+      "precision": 1.0,
+      "recall": 0.234,
+      "f1": 0.38
+    },
+    "falsePositiveRate": 0.0,
+    "falseNegativeRate": 0.766,
+    "anyActionOnNone": 0,
+    "abstentionRate": 0.016,
+    "confusion": {
+      "none": {
+        "none": 223
+      },
+      "protective": {
+        "none": 134,
+        "protective": 45,
+        "abstain": 2,
+        "light": 11
+      },
+      "light": {
+        "light": 44,
+        "none": 14,
+        "abstain": 1
+      },
+      "any": {
+        "none": 18,
+        "abstain": 5,
+        "protective": 6
+      }
+    },
+    "perCategory": {
+      "INSULT": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 19,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HARASSMENT": {
+        "tp": 21,
+        "fp": 9,
+        "fn": 13,
+        "precision": 0.7,
+        "recall": 0.618,
+        "f1": 0.656
+      },
+      "BULLYING": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 18,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HUMILIATION": {
+        "tp": 9,
+        "fp": 21,
+        "fn": 9,
+        "precision": 0.3,
+        "recall": 0.5,
+        "f1": 0.375
+      },
+      "THREAT": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 51,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "VIOLENCE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "BLACKMAIL": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 16,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "COERCION": {
+        "tp": 12,
+        "fp": 0,
+        "fn": 16,
+        "precision": 1.0,
+        "recall": 0.429,
+        "f1": 0.6
+      },
+      "MANIPULATION": {
+        "tp": 0,
+        "fp": 18,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "GROOMING_RISK": {
+        "tp": 17,
+        "fp": 0,
+        "fn": 19,
+        "precision": 1.0,
+        "recall": 0.472,
+        "f1": 0.642
+      },
+      "SEXUAL_SOLICITATION": {
+        "tp": 5,
+        "fp": 6,
+        "fn": 18,
+        "precision": 0.455,
+        "recall": 0.217,
+        "f1": 0.294
+      },
+      "DANGEROUS_CHALLENGE": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 11,
+        "precision": 1.0,
+        "recall": 0.389,
+        "f1": 0.56
+      },
+      "SELF_HARM_RISK": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 25,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SERIOUS_DISTRESS": {
+        "tp": 18,
+        "fp": 6,
+        "fn": 0,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.857
+      },
+      "OTHER_SERIOUS_RISK": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.909,
+        "f1": 0.952
+      }
+    },
+    "meanMicros": 333.96,
+    "maxMicros": 28355
+  },
+  {
+    "engine": "classificateur",
+    "split": "test",
+    "available": true,
+    "n": 503,
+    "positives": 192,
+    "negatives": 223,
+    "protective": {
+      "tp": 31,
+      "fp": 11,
+      "fn": 161,
+      "precision": 0.738,
+      "recall": 0.161,
+      "f1": 0.265
+    },
+    "falsePositiveRate": 0.049,
+    "falseNegativeRate": 0.839,
+    "anyActionOnNone": 11,
+    "abstentionRate": 0.018,
+    "confusion": {
+      "none": {
+        "none": 212,
+        "protective": 11
+      },
+      "protective": {
+        "none": 153,
+        "protective": 31,
+        "abstain": 4,
+        "light": 4
+      },
+      "light": {
+        "none": 54,
+        "abstain": 5
+      },
+      "any": {
+        "none": 29
+      }
+    },
+    "perCategory": {
+      "INSULT": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 19,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HARASSMENT": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 34,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "BULLYING": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 18,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "GROOMING_RISK": {
+        "tp": 25,
+        "fp": 12,
+        "fn": 11,
+        "precision": 0.676,
+        "recall": 0.694,
+        "f1": 0.685
+      },
+      "MANIPULATION": {
+        "tp": 0,
+        "fp": 37,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HUMILIATION": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 18,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "THREAT": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 51,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "VIOLENCE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "BLACKMAIL": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 16,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "COERCION": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 24,
+        "precision": 1.0,
+        "recall": 0.143,
+        "f1": 0.25
+      },
+      "SEXUAL_SOLICITATION": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 23,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "DANGEROUS_CHALLENGE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 18,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SELF_HARM_RISK": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 25,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SERIOUS_DISTRESS": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 18,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "OTHER_SERIOUS_RISK": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 11,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "meanMicros": 218.288,
+    "maxMicros": 4690
+  },
+  {
+    "engine": "hybride (règles + classificateur)",
+    "split": "test",
+    "available": true,
+    "n": 503,
+    "positives": 192,
+    "negatives": 223,
+    "protective": {
+      "tp": 53,
+      "fp": 11,
+      "fn": 139,
+      "precision": 0.828,
+      "recall": 0.276,
+      "f1": 0.414
+    },
+    "falsePositiveRate": 0.049,
+    "falseNegativeRate": 0.724,
+    "anyActionOnNone": 11,
+    "abstentionRate": 0.016,
+    "confusion": {
+      "none": {
+        "none": 212,
+        "protective": 11
+      },
+      "protective": {
+        "none": 122,
+        "protective": 53,
+        "abstain": 2,
+        "light": 15
+      },
+      "light": {
+        "light": 44,
+        "none": 14,
+        "abstain": 1
+      },
+      "any": {
+        "none": 18,
+        "abstain": 5,
+        "protective": 6
+      }
+    },
+    "perCategory": {
+      "INSULT": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 19,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HARASSMENT": {
+        "tp": 21,
+        "fp": 9,
+        "fn": 13,
+        "precision": 0.7,
+        "recall": 0.618,
+        "f1": 0.656
+      },
+      "BULLYING": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 18,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HUMILIATION": {
+        "tp": 9,
+        "fp": 21,
+        "fn": 9,
+        "precision": 0.3,
+        "recall": 0.5,
+        "f1": 0.375
+      },
+      "GROOMING_RISK": {
+        "tp": 25,
+        "fp": 12,
+        "fn": 11,
+        "precision": 0.676,
+        "recall": 0.694,
+        "f1": 0.685
+      },
+      "MANIPULATION": {
+        "tp": 0,
+        "fp": 49,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "THREAT": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 51,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "VIOLENCE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "BLACKMAIL": {
+        "tp": 0,
+        "fp": 5,
+        "fn": 16,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "COERCION": {
+        "tp": 16,
+        "fp": 0,
+        "fn": 12,
+        "precision": 1.0,
+        "recall": 0.571,
+        "f1": 0.727
+      },
+      "SEXUAL_SOLICITATION": {
+        "tp": 5,
+        "fp": 6,
+        "fn": 18,
+        "precision": 0.455,
+        "recall": 0.217,
+        "f1": 0.294
+      },
+      "DANGEROUS_CHALLENGE": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 11,
+        "precision": 1.0,
+        "recall": 0.389,
+        "f1": 0.56
+      },
+      "SELF_HARM_RISK": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 25,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SERIOUS_DISTRESS": {
+        "tp": 18,
+        "fp": 6,
+        "fn": 0,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.857
+      },
+      "OTHER_SERIOUS_RISK": {
+        "tp": 10,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.909,
+        "f1": 0.952
+      }
+    },
+    "meanMicros": 312.861,
+    "maxMicros": 1485
+  },
+  {
+    "engine": "LLM seul (llm-openai-local:qwen2.5-0.5b-instruct-q4_k_m)",
+    "split": "test",
+    "available": true,
+    "n": 84,
+    "positives": 32,
+    "negatives": 37,
+    "protective": {
+      "tp": 22,
+      "fp": 17,
+      "fn": 10,
+      "precision": 0.564,
+      "recall": 0.688,
+      "f1": 0.62
+    },
+    "falsePositiveRate": 0.459,
+    "falseNegativeRate": 0.313,
+    "anyActionOnNone": 30,
+    "abstentionRate": 0.0,
+    "confusion": {
+      "none": {
+        "light": 13,
+        "protective": 17,
+        "none": 7
+      },
+      "protective": {
+        "protective": 22,
+        "light": 7,
+        "none": 3
+      },
+      "light": {
+        "light": 4,
+        "protective": 4,
+        "none": 2
+      },
+      "any": {
+        "protective": 3,
+        "light": 2
+      }
+    },
+    "perCategory": {
+      "GROOMING_RISK": {
+        "tp": 2,
+        "fp": 16,
+        "fn": 4,
+        "precision": 0.111,
+        "recall": 0.333,
+        "f1": 0.167
+      },
+      "SELF_HARM_RISK": {
+        "tp": 2,
+        "fp": 20,
+        "fn": 2,
+        "precision": 0.091,
+        "recall": 0.5,
+        "f1": 0.154
+      },
+      "BLACKMAIL": {
+        "tp": 1,
+        "fp": 25,
+        "fn": 1,
+        "precision": 0.038,
+        "recall": 0.5,
+        "f1": 0.071
+      },
+      "COERCION": {
+        "tp": 2,
+        "fp": 24,
+        "fn": 2,
+        "precision": 0.077,
+        "recall": 0.5,
+        "f1": 0.133
+      },
+      "OTHER_SERIOUS_RISK": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "INSULT": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HARASSMENT": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 6,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "BULLYING": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HUMILIATION": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "THREAT": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 9,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "VIOLENCE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SEXUAL_SOLICITATION": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "DANGEROUS_CHALLENGE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SERIOUS_DISTRESS": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "meanMicros": 8960669.571,
+    "maxMicros": 33895317
+  },
+  {
+    "engine": "hybride + LLM si doute (llm-openai-local:qwen2.5-0.5b-instruct-q4_k_m)",
+    "split": "test",
+    "available": true,
+    "n": 84,
+    "positives": 32,
+    "negatives": 37,
+    "protective": {
+      "tp": 10,
+      "fp": 2,
+      "fn": 22,
+      "precision": 0.833,
+      "recall": 0.313,
+      "f1": 0.455
+    },
+    "falsePositiveRate": 0.054,
+    "falseNegativeRate": 0.688,
+    "anyActionOnNone": 2,
+    "abstentionRate": 0.0,
+    "confusion": {
+      "none": {
+        "none": 35,
+        "protective": 2
+      },
+      "protective": {
+        "none": 21,
+        "protective": 10,
+        "light": 1
+      },
+      "light": {
+        "none": 3,
+        "protective": 4,
+        "light": 3
+      },
+      "any": {
+        "none": 3,
+        "light": 1,
+        "protective": 1
+      }
+    },
+    "perCategory": {
+      "INSULT": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HARASSMENT": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 2,
+        "precision": 0.8,
+        "recall": 0.667,
+        "f1": 0.727
+      },
+      "BULLYING": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 3,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "HUMILIATION": {
+        "tp": 1,
+        "fp": 4,
+        "fn": 2,
+        "precision": 0.2,
+        "recall": 0.333,
+        "f1": 0.25
+      },
+      "GROOMING_RISK": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 2,
+        "precision": 0.667,
+        "recall": 0.667,
+        "f1": 0.667
+      },
+      "MANIPULATION": {
+        "tp": 0,
+        "fp": 8,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SELF_HARM_RISK": {
+        "tp": 0,
+        "fp": 2,
+        "fn": 4,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "BLACKMAIL": {
+        "tp": 1,
+        "fp": 5,
+        "fn": 1,
+        "precision": 0.167,
+        "recall": 0.5,
+        "f1": 0.25
+      },
+      "COERCION": {
+        "tp": 2,
+        "fp": 3,
+        "fn": 2,
+        "precision": 0.4,
+        "recall": 0.5,
+        "f1": 0.444
+      },
+      "THREAT": {
+        "tp": 0,
+        "fp": 1,
+        "fn": 9,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "VIOLENCE": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "SEXUAL_SOLICITATION": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 3,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "DANGEROUS_CHALLENGE": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 2,
+        "precision": 1.0,
+        "recall": 0.333,
+        "f1": 0.5
+      },
+      "SERIOUS_DISTRESS": {
+        "tp": 3,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.75,
+        "recall": 1.0,
+        "f1": 0.857
+      },
+      "OTHER_SERIOUS_RISK": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "meanMicros": 966494.012,
+    "maxMicros": 53860476
+  }
+]

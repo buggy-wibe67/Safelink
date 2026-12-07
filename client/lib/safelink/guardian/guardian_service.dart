@@ -103,6 +103,9 @@ class GuardianService extends ChangeNotifier {
         : ContextualTrigger.never,
   );
 
+  /// Rafraîchit les écrans abonnés.
+  void refresh() => notifyListeners();
+
   Future<void> updateSettings(PrivacySettings s) async {
     _ensureLoaded();
     _settings = s;

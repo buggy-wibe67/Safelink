@@ -5,6 +5,7 @@
 
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/safelink/notification_privacy.dart';
 import 'package:fluffychat/utils/client_download_content_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/notification_background_handler.dart';
@@ -101,8 +102,12 @@ extension LocalNotificationsExtension on MatrixState {
 
     await FlutterLocalNotificationsPlugin().show(
       id: id,
-      title: title,
-      body: body,
+      // SafeLink : contenu masqué par défaut (écran verrouillé).
+      title: SafeLinkNotificationPrivacy.title(title),
+      body: SafeLinkNotificationPrivacy.body(
+        body,
+        L10n.of(context).newMessageInFluffyChat,
+      ),
       notificationDetails: NotificationDetails(
         linux: LinuxNotificationDetails(
           sound: ThemeLinuxSound('message-new-instant'),

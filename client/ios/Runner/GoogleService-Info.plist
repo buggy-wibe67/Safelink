@@ -1,34 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SafeLink : la configuration Firebase de FluffyChat a été retirée.
+     Ce fichier est un gabarit : SafeLink n'utilise pas Firebase par défaut.
+     Pour des notifications push iOS, créer son propre projet Firebase (ou
+     APNs) et remplacer les valeurs ci-dessous hors du dépôt. -->
 <plist version="1.0">
 <dict>
-	<key>CLIENT_ID</key>
-	<string>865731724731-ofdr7e6m04murgb1bvchlj9oaos0q5i3.apps.googleusercontent.com</string>
-	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.865731724731-ofdr7e6m04murgb1bvchlj9oaos0q5i3</string>
 	<key>API_KEY</key>
-	<string>AIzaSyA8ZUBcuny0HjPwF2Q2fvDyQTC5dG2VHlE</string>
+	<string>A_REMPLACER</string>
 	<key>GCM_SENDER_ID</key>
-	<string>865731724731</string>
+	<string>A_REMPLACER</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>io.github.buggy-wibe67.safelink</string>
 	<key>PROJECT_ID</key>
-	<string>fluffychat-ef3e8</string>
-	<key>STORAGE_BUCKET</key>
-	<string>fluffychat-ef3e8.appspot.com</string>
+	<string>A_REMPLACER</string>
+	<key>GOOGLE_APP_ID</key>
+	<string>A_REMPLACER</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
 	<false></false>
 	<key>IS_APPINVITE_ENABLED</key>
-	<true></true>
+	<false></false>
 	<key>IS_GCM_ENABLED</key>
-	<true></true>
+	<false></false>
 	<key>IS_SIGNIN_ENABLED</key>
-	<true></true>
-	<key>GOOGLE_APP_ID</key>
-	<string>1:865731724731:ios:79fd983ce46cb40c64309e</string>
+	<false></false>
 </dict>
 </plist>

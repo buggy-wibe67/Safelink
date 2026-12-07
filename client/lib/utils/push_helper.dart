@@ -12,6 +12,7 @@ import 'package:collection/collection.dart';
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:fluffychat/l10n/l10n.dart';
+import 'package:fluffychat/safelink/notification_privacy.dart';
 import 'package:fluffychat/utils/call_kit_params.dart';
 import 'package:fluffychat/utils/client_manager.dart';
 import 'package:fluffychat/utils/matrix_live_kit_calls/matrix_live_kit_call.dart';
@@ -190,7 +191,10 @@ Future<void> _tryPushHelper(
   final matrixLocals = MatrixLocals(l10n);
 
   // Calculate the body
-  final body = event.type == EventTypes.Encrypted
+  // SafeLink : contenu masqué par défaut (écran verrouillé).
+  final body = SafeLinkNotificationPrivacy.hideContent
+      ? l10n.newMessageInFluffyChat
+      : event.type == EventTypes.Encrypted
       ? l10n.newMessageInFluffyChat
       : event.calcLocalizedBody(
           matrixLocals,
@@ -218,7 +222,9 @@ Future<void> _tryPushHelper(
 
   final id = '${client.clientName}_${notification.roomId}'.hashCode;
 
-  final senderName = event.senderFromMemoryOrFallback.calcDisplayname();
+  final senderName = SafeLinkNotificationPrivacy.title(
+    event.senderFromMemoryOrFallback.calcDisplayname(),
+  );
   // Show notification
 
   final newMessage = Message(
@@ -240,7 +246,9 @@ Future<void> _tryPushHelper(
       : null;
   messagingStyleInformation?.messages?.add(newMessage);
 
-  final roomName = event.room.getLocalizedDisplayname(MatrixLocals(l10n));
+  final roomName = SafeLinkNotificationPrivacy.title(
+    event.room.getLocalizedDisplayname(MatrixLocals(l10n)),
+  );
 
   final notificationGroupId = event.room.isDirectChat
       ? 'directChats'
@@ -345,7 +353,9 @@ Future<void> _tryPushHelper(
     iOS: iOSPlatformChannelSpecifics,
   );
 
-  final title = event.room.getLocalizedDisplayname(MatrixLocals(l10n));
+  final title = SafeLinkNotificationPrivacy.title(
+    event.room.getLocalizedDisplayname(MatrixLocals(l10n)),
+  );
 
   if (PlatformInfos.isAndroid && messagingStyleInformation == null) {
     await _setShortcut(event, l10n, title, roomAvatarFile);
