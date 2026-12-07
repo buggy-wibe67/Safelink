@@ -21,10 +21,15 @@ export 'src/analysis/context.dart' show ConversationContext, ContextAssessment;
 export 'src/analysis/default_rules.dart';
 export 'src/analysis/normalizer.dart';
 export 'src/analysis/rules.dart';
+export 'src/classifier/ngram_classifier.dart'
+    show NgramModel, NgramTextClassifier, NgramClassifierEngine;
+export 'src/classifier/ngram_model_data.dart';
 export 'src/engine.dart';
+export 'src/evaluation/lab_scenarios.dart';
 export 'src/inference/embedded_engines.dart';
 export 'src/inference/inference_engine.dart';
 export 'src/inference/ollama_engine.dart';
+export 'src/inference/openai_local_engine.dart';
 export 'src/inference/rule_based_engine.dart';
 export 'src/models.dart';
 export 'src/models/model_manager.dart';

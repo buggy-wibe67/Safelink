@@ -35,7 +35,8 @@ configurations.all {
 android {
     namespace = "chat.fluffy.fluffychat"
     // Workaround for https://github.com/juliansteenbakker/flutter_secure_storage/issues/1224
-    compileSdk = 37 //flutter.compileSdkVersion
+    // SafeLink : plateforme installée « android-37.0 » (version mineure explicite).
+    compileSdk { version = release(37) { minorApiLevel = 0 } } //flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

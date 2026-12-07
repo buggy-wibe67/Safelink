@@ -4,9 +4,7 @@ import 'dart:io';
 
 import 'package:guardian_ia/guardian_ia.dart';
 import 'package:guardian_ia/src/classifier/ngram_classifier.dart';
-import 'package:guardian_ia/src/classifier/ngram_model_data.dart';
 import 'package:guardian_ia/src/evaluation/benchmark.dart';
-import 'package:guardian_ia/src/inference/openai_local_engine.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';

@@ -42,6 +42,12 @@ abstract class SafeLinkConfig {
   /// (requête vers GitHub, serveurs tiers). SafeLink cible un serveur privé.
   static const bool disablePublicServerList = true;
 
+  /// Outils de développement (Guardian Lab) : jamais dans une version de
+  /// production ordinaire. Actifs en mode debug ou avec
+  /// --dart-define=SAFELINK_DEV_TOOLS=true.
+  static const bool devTools =
+      kDebugMode || bool.fromEnvironment('SAFELINK_DEV_TOOLS');
+
   static const String applicationName = 'SafeLink';
   static const String sourceCodeUrl =
       'https://github.com/buggy-wibe67/Safelink';

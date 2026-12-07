@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:guardian_ia/guardian_ia.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../safelink_config.dart';
 import '../guardian_service.dart';
 import 'guardian_common.dart';
 
@@ -220,6 +221,12 @@ class GuardianPage extends StatelessWidget {
                 title: const Text('Espace adulte de confiance (démo)'),
                 onTap: () => context.go('/rooms/settings/guardian/parental'),
               ),
+              if (SafeLinkConfig.devTools)
+                ListTile(
+                  leading: const Icon(Icons.biotech_outlined),
+                  title: const Text('Guardian Lab (développement)'),
+                  onTap: () => context.go('/rooms/settings/guardian/lab'),
+                ),
               const _SectionTitle('Catégories de risques'),
               for (final c in RiskCategory.values)
                 ListTile(

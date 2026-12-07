@@ -14,10 +14,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:guardian_ia/guardian_ia.dart';
-import 'package:guardian_ia/src/classifier/ngram_classifier.dart';
-import 'package:guardian_ia/src/classifier/ngram_model_data.dart';
 import 'package:guardian_ia/src/evaluation/benchmark.dart';
-import 'package:guardian_ia/src/inference/openai_local_engine.dart';
 
 /// Les signaux LLM sont plafonnés en production ; pour mesurer la capacité
 /// brute du LLM seul, on les ré-étiquette en source « bench ».
