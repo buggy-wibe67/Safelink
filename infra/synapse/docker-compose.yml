@@ -1,5 +1,9 @@
-# SafeLink — instance Matrix privée (v1 : fédération DÉSACTIVÉE).
-# Usage : ./init.sh <nom_de_serveur>  puis  docker compose up -d
+# SafeLink — instance Matrix privée (fédération DÉSACTIVÉE).
+# Démarrage : ../../scripts/install.sh puis ../../scripts/start.sh
+# Proxy TLS local optionnel : SAFELINK_PROFILES=proxy ../../scripts/start.sh
+# Aucun service n'est exposé hors de la machine : tous les ports sont liés
+# à 127.0.0.1. La production exige un proxy TLS configuré par l'hébergeur
+# (voir DEPLOYMENT.md).
 name: safelink-matrix
 
 services:
@@ -14,14 +18,14 @@ services:
     secrets: [pg_password]
     volumes:
       - pgdata:/var/lib/postgresql/data
-    networks: [backend]
+    networks: [backend]          # réseau interne uniquement
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U synapse"]
       interval: 10s
       retries: 5
 
   synapse:
-    # Version épinglée : la mise à jour est un acte volontaire (voir docs/04).
+    # Version épinglée : la mise à jour est un acte volontaire (UPSTREAM.md).
     image: ghcr.io/element-hq/synapse:${SYNAPSE_VERSION:-v1.166.0}
     restart: unless-stopped
     depends_on:
@@ -31,12 +35,28 @@ services:
       SYNAPSE_CONFIG_PATH: /data/homeserver.yaml
     volumes:
       - ./data:/data
-    networks: [backend]
-    # Seule l'API client est publiée, et uniquement sur la boucle locale :
-    # un reverse proxy TLS (Caddy/nginx) doit être placé devant.
-    # Le port de fédération (8448) n'est JAMAIS publié.
+    networks: [backend, frontend]
+    healthcheck:
+      test: ["CMD", "curl", "-fSs", "http://localhost:8008/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    # API client seulement, sur la boucle locale. Port 8448 jamais publié.
     ports:
-      - "127.0.0.1:8008:8008"
+      - "127.0.0.1:${SAFELINK_PORT:-8008}:8008"
+
+  proxy:
+    # Proxy TLS LOCAL (certificat interne Caddy) pour tester HTTPS.
+    profiles: [proxy]
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    depends_on: [synapse]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    networks: [frontend]
+    ports:
+      - "127.0.0.1:${SAFELINK_TLS_PORT:-8443}:8443"
 
 secrets:
   pg_password:
@@ -44,6 +64,9 @@ secrets:
 
 volumes:
   pgdata:
+  caddydata:
 
 networks:
   backend:
+    internal: true
+  frontend:

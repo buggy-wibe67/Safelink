@@ -1,0 +1,10 @@
+# Proxy TLS local de démonstration (certificat interne, non public).
+{
+	local_certs
+	auto_https disable_redirects
+}
+
+https://safelink.localhost:8443, https://localhost:8443 {
+	reverse_proxy synapse:8008
+	header -Server
+}

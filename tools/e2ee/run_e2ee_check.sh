@@ -25,7 +25,7 @@ trap 'cd "$WORK" && docker compose -p $PROJECT down -v >/dev/null 2>&1; docker r
 
 cp -r "$ROOT/infra/synapse/." "$WORK/"
 cd "$WORK"
-sed -i "s/127.0.0.1:8008:8008/127.0.0.1:$PORT:8008/" docker-compose.yml
+export SAFELINK_PORT=$PORT
 ./init.sh safelink.localhost >/dev/null
 # Environnement de TEST uniquement : limites de débit assouplies (nombreuses
 # connexions et messages en quelques secondes). Ne pas utiliser en production.
@@ -64,6 +64,8 @@ echo
 echo "== Inspection de la base du serveur =="
 DUMP="$(docker compose -p $PROJECT exec -T postgres pg_dump -U synapse synapse)"
 CLEAR=$(grep -c "$MARKER" <<<"$DUMP" || true)
+ALERTCLEAR=$(grep -c "Un contact pourrait chercher" <<<"$DUMP" || true)
+echo "Résumé d'alerte en clair dans la base : $ALERTCLEAR"
 ENCRYPTED=$(docker compose -p $PROJECT exec -T postgres psql -U synapse -tA -c \
   "select count(*) from events where type='m.room.encrypted'")
 PLAIN=$(docker compose -p $PROJECT exec -T postgres psql -U synapse -tA -c \
@@ -77,9 +79,10 @@ echo "API de fédération : HTTP $FED"
 STATUS=0
 [[ "$TEST_STATUS" == 0 ]] || { echo "ÉCHEC : tests client"; STATUS=1; }
 RES="$ROOT/client/build/e2ee_results.txt"
-for k in connexion dm groupe notifications guardian sessions verification blocage deconnexion; do
+for k in connexion dm groupe notifications guardian alerte_matrix sessions verification blocage deconnexion; do
   grep -q "^$k: OK" "$RES" 2>/dev/null || { echo "ÉCHEC : étape « $k » non validée"; STATUS=1; }
 done
+[[ "$ALERTCLEAR" == 0 ]] || { echo "ÉCHEC : alerte en clair sur le serveur"; STATUS=1; }
 [[ "$CLEAR" == 0 ]] || { echo "ÉCHEC : texte en clair trouvé sur le serveur"; STATUS=1; }
 [[ "$PLAIN" == 0 ]] || { echo "ÉCHEC : messages non chiffrés sur le serveur"; STATUS=1; }
 [[ "$ENCRYPTED" -gt 0 ]] || { echo "ÉCHEC : aucun message chiffré"; STATUS=1; }

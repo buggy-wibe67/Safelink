@@ -12,11 +12,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fluffychat/safelink/family/matrix_alert_transport.dart';
 import 'package:fluffychat/safelink/guardian/matrix_bridge.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:guardian_ia/guardian_ia.dart';
 import 'package:matrix/encryption/utils/key_verification.dart';
 import 'package:matrix/matrix.dart';
+import 'package:safelink_family/safelink_family.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'utils/set_up_vodozemac.dart';
@@ -157,7 +159,8 @@ void main() {
         await c.getRoomById(groupId)!.join();
       }
       await _until(
-        () => (alice.getRoomById(groupId)!.summary.mJoinedMemberCount ?? 0) >= 3,
+        () =>
+            (alice.getRoomById(groupId)!.summary.mJoinedMemberCount ?? 0) >= 3,
         what: '3 membres',
       );
       final text = '$_marker GROUPE bonjour à tous';
@@ -218,6 +221,36 @@ void main() {
       expect(v.categories, contains(RiskCategory.threat));
       results['guardian'] =
           'OK (verdict ${v.action.name} sur message déchiffré)';
+    },
+    skip: skip,
+    timeout: const Timeout(Duration(minutes: 3)),
+  );
+
+  test(
+    'alerte minimisée transportée par un salon Matrix chiffré',
+    () async {
+      final transport = MatrixAlertTransport(alice, {bob.userID!: dmId});
+      expect(transport.endToEndEncrypted, isTrue);
+      final alert = GuardianPrivacyFilter.buildAlert(
+        const GuardianDecision(
+          action: ProtectiveAction.trustedAdultAlert,
+          categories: {GuardianCategory.groomingRisk},
+          severity: Severity.critical,
+        ),
+        id: 'alert-e2ee-1',
+      );
+      await transport.send(AlertEnvelope(bob.userID!, alert.toJson()));
+      final received = await _until(() {
+        final e = bob.getRoomById(dmId)?.lastEvent;
+        return e?.type == safeLinkAlertEventType ? e : null;
+      }, what: 'alerte reçue et déchiffrée');
+      final payload = Map<String, Object?>.from(
+        received.content['alert'] as Map,
+      );
+      expect(payload.keys.toSet(), MinimalAlert.allowedKeys);
+      expect(MinimalAlert.fromJson(payload).id, 'alert-e2ee-1');
+      results['alerte_matrix'] =
+          'OK (alerte minimisée chiffrée, déchiffrée par l\'adulte)';
     },
     skip: skip,
     timeout: const Timeout(Duration(minutes: 3)),

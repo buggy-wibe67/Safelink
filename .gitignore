@@ -3,3 +3,8 @@
 build/
 *.iml
 .idea/
+
+# SafeLink : secrets et sorties locales
+backups/
+dist/
+demo/*.local.txt
