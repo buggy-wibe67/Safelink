@@ -226,6 +226,15 @@ class SettingsView extends StatelessWidget {
                   ? theme.colorScheme.surfaceContainerHigh
                   : null,
             ),
+            // SafeLink : entrée Family (démonstration).
+            ListTile(
+              leading: const Icon(Icons.family_restroom_outlined),
+              title: const Text('SafeLink Family (démo)'),
+              onTap: () => context.go('/rooms/settings/family'),
+              tileColor: activeRoute.startsWith('/rooms/settings/family')
+                  ? theme.colorScheme.surfaceContainerHigh
+                  : null,
+            ),
             // SafeLink : entrée Guardian.
             ListTile(
               leading: const Icon(Icons.health_and_safety_outlined),

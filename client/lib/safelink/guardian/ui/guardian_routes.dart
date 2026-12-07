@@ -7,6 +7,7 @@ import 'package:fluffychat/config/routes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../family/family_pages.dart';
 import '../../safelink_config.dart';
 import 'guardian_demo_page.dart';
 import 'guardian_lab_page.dart';
@@ -48,6 +49,41 @@ List<RouteBase> safeLinkGuardianRoutes(
           context,
           state,
           const ParentalDemoPage(),
+        ),
+        redirect: redirect,
+      ),
+    ],
+  ),
+  GoRoute(
+    path: 'family',
+    pageBuilder: (context, state) =>
+        AppRoutes.defaultPageBuilder(context, state, const FamilyHomePage()),
+    redirect: redirect,
+    routes: [
+      GoRoute(
+        path: 'alerts',
+        pageBuilder: (context, state) => AppRoutes.defaultPageBuilder(
+          context,
+          state,
+          const FamilyAlertsPage(),
+        ),
+        redirect: redirect,
+      ),
+      GoRoute(
+        path: 'manage',
+        pageBuilder: (context, state) => AppRoutes.defaultPageBuilder(
+          context,
+          state,
+          const FamilyManagePage(),
+        ),
+        redirect: redirect,
+      ),
+      GoRoute(
+        path: 'privacy',
+        pageBuilder: (context, state) => AppRoutes.defaultPageBuilder(
+          context,
+          state,
+          const FamilyPrivacyPage(),
         ),
         redirect: redirect,
       ),
