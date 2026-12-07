@@ -27,7 +27,10 @@ Future<void> main() async {
   final n = rounds * scenarios.length;
   final perMsgUs = sw.elapsedMicroseconds / n;
   print('Messages analysés : $n');
-  print('Latence moyenne (règles + contexte) : ${perMsgUs.toStringAsFixed(1)} µs/message');
-  print('RSS du processus : ${(ProcessInfo.currentRss / 1048576).toStringAsFixed(1)} Mo');
-  print('Plateforme : ${Platform.operatingSystem} ${Platform.numberOfProcessors} cœurs, Dart ${Platform.version.split(' ').first}');
+  print(
+      'Latence moyenne (règles + contexte) : ${perMsgUs.toStringAsFixed(1)} µs/message');
+  print(
+      'RSS du processus : ${(ProcessInfo.currentRss / 1048576).toStringAsFixed(1)} Mo');
+  print(
+      'Plateforme : ${Platform.operatingSystem} ${Platform.numberOfProcessors} cœurs, Dart ${Platform.version.split(' ').first}');
 }
