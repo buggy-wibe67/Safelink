@@ -1,2 +1,3 @@
 qwen2.5-0.5b-instruct-q4_k_m taille=469Mo chargement=1.049529890s RSS_repos=595Mo RSS_pic=614Mo durée_bench=834s
 qwen2.5-1.5b-instruct-q4_k_m taille=1066Mo chargement=6.298805838s RSS_repos=1790Mo RSS_pic=1849Mo durée_bench=707s
+Qwen3-1.7B-Q8_0 taille=1750Mo chargement=10.066522809s RSS_repos=2047Mo RSS_pic=2092Mo durée_bench=1205s
