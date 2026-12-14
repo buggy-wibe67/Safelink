@@ -1,4 +1,10 @@
-# Passation — SafeLink (état au 10/12/2026)
+# Passation — SafeLink (état au 14/12/2026)
+
+**Mise à jour du 14/12 (ServeurIA, `~/Musique/Safelink`)** : mesures Ollama
+de qwen3 0.6b / 1.7b / 4b faites (`BENCHMARKS.md`), Guardian 147/147,
+Family 22/22, client 19 OK, E2EE réel 10/10 dont l'alerte Matrix
+(`TEST_REPORT.md`). Utiliser `~/dev/flutter-3.47.9/bin` en tête du PATH :
+le `flutter` de `~/.local/bin` est en 3.44.9 et refuse `pub get`.
 
 Le travail se poursuit sur un **autre ordinateur (ServeurIA)**, à partir de
 GitHub : `git@github.com:buggy-wibe67/Safelink.git`.
@@ -38,11 +44,11 @@ et les tags `v0.2.0` à `v0.4.0` restent à faire, après les vérifications fin
 
 | Élément | État |
 |---|---|
-| Mesure Qwen3-4B | **interrompue** (fin de session) : `tools/llm/bench_llm.sh 100 Qwen3-4B-Q4_K_M.gguf` |
-| Analyse du client après les derniers changements (notifications, plist) | **non refaite** : `dart analyze lib` |
-| Suite complète `flutter test` + `tools/e2ee/run_e2ee_check.sh` avec la nouvelle étape « alerte Matrix » | **non relancée** |
+| Mesure Qwen3-4B | faite via Ollama le 14/12 (`BENCHMARKS.md`) ; mesure llama.cpp abandonnée |
+| Analyse du client | refaite le 14/12 : propre |
+| `flutter test` + E2EE avec « alerte Matrix » | faits le 14/12 : `TEST_REPORT.md` |
 | Build Web | non tenté |
-| Docs à mettre à jour | README, CHANGELOG, ROADMAP, ARCHITECTURE, SECURITY, PRIVACY, THREAT_MODEL, UPSTREAM, LICENSES, AI_MODELS, GUARDIAN_ENGINE, MOBILE_SUPPORT ; à créer : TEST_REPORT.md, SESSION_REPORT.md |
+| Docs à mettre à jour | README, CHANGELOG, ROADMAP, ARCHITECTURE, SECURITY, PRIVACY, THREAT_MODEL, UPSTREAM, LICENSES, AI_MODELS, GUARDIAN_ENGINE, MOBILE_SUPPORT ; à créer : SESSION_REPORT.md (TEST_REPORT.md fait) |
 | Fusions, tags, rapport final | non faits |
 | iOS / macOS / Windows | impossibles ici (`BLOCKERS.md`) |
 

@@ -239,11 +239,21 @@ void main() {
         ),
         id: 'alert-e2ee-1',
       );
+      // `Room.lastEvent` ne retient que les types d'aperçu (messages,
+      // chiffrés…) : un type personnalisé n'y apparaît jamais. On écoute
+      // donc le flux de la chronologie, abonné AVANT l'envoi.
+      final incoming = bob.onTimelineEvent.stream
+          .firstWhere(
+            (e) => e.roomId == dmId && e.type == safeLinkAlertEventType,
+          )
+          .timeout(
+            const Duration(seconds: 60),
+            onTimeout: () => throw TimeoutException(
+              'Délai dépassé : alerte reçue et déchiffrée',
+            ),
+          );
       await transport.send(AlertEnvelope(bob.userID!, alert.toJson()));
-      final received = await _until(() {
-        final e = bob.getRoomById(dmId)?.lastEvent;
-        return e?.type == safeLinkAlertEventType ? e : null;
-      }, what: 'alerte reçue et déchiffrée');
+      final received = await incoming;
       final payload = Map<String, Object?>.from(
         received.content['alert'] as Map,
       );

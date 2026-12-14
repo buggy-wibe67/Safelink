@@ -32,6 +32,11 @@
   `dart analyze` ou le lien `~/dev/safelink-src`.
 - Test d'origine des captures d'écran (`test/screenshots`) : nécessite la
   bibliothèque native vodozemac (`client/test/rust`), compilée localement.
+  Ses images de référence sont les captures de boutique de FluffyChat : avec
+  la marque SafeLink, la comparaison échoue (2 à 12 % de pixels différents,
+  polices Apple absentes). Ce test est exclu de la CI SafeLink ; les images
+  seront régénérées (`flutter test --update-goldens`, polices Apple
+  installées) quand les captures SafeLink seront voulues.
 
 ## Infrastructure
 - Résolution DNS intermittente sur la machine de développement :

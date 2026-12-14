@@ -1,0 +1,3 @@
+qwen3:4b mémoire_ollama=3063Mo dont_VRAM=1291Mo chargement=100.517365318s RSS_runner_repos=0Mo RSS_runner_pic=?Mo durée_bench=1219s
+qwen3:1.7b mémoire_ollama=1812Mo dont_VRAM=1534Mo chargement=18.394041706s RSS_runner_repos=0Mo RSS_runner_pic=?Mo durée_bench=209s
+qwen3:0.6b mémoire_ollama=887Mo dont_VRAM=887Mo chargement=7.376093180s RSS_runner_repos=0Mo RSS_runner_pic=?Mo durée_bench=105s

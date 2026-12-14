@@ -291,6 +291,8 @@ void main() {
           client: MockClient((req) async {
             final body = jsonDecode(req.body) as Map;
             expect(body['stream'], false);
+            expect(body['think'], false);
+            expect((body['options'] as Map)['num_predict'], 200);
             expect((body['messages'] as List).last['content'], contains('<<<'));
             return ollamaReply({
               'abstain': true,

@@ -43,6 +43,32 @@ Hybride + LLM consulté seulement en cas de doute (84 scénarios) :
 précision 82 à 83 %, rappel 28 à 31 %, 2 faux positifs, latence moyenne de
 0,7 à 1,8 s.
 
+## LLM locaux via Ollama (ServeurIA, 84 scénarios du jeu de test)
+
+Machine : Intel Core i7-4710HQ (8 fils), 15 Go de RAM, GeForce GTX 970M
+3 Go (déchargement partiel sur GPU), Ollama 0.34.3, adaptateur
+`OllamaEngine` avec raisonnement (`think`) désactivé et 200 jetons maximum.
+Modèles déjà présents localement (aucun téléchargement). Reproduire :
+`tools/llm/bench_ollama.sh 100 qwen3:4b qwen3:1.7b qwen3:0.6b`.
+Détail : `docs/reports/llm/ollama/`.
+
+| Modèle | Mémoire Ollama (dont VRAM) | Chargement à froid | Précision | Rappel | F1 | FP | Latence moy. / max |
+|---|---|---|---|---|---|---|---|
+| qwen3:0.6b | 887 Mo (887 Mo) | 7 s | 60,0 % | 9,4 % | 0,162 | 2 (5,4 %) | 1,1 s / 10,9 s |
+| qwen3:1.7b | 1 812 Mo (1 534 Mo) | 18 s | 68,2 % | 46,9 % | 0,556 | 7 (18,9 %) | 2,2 s / 16,4 s |
+| qwen3:4b | 3 063 Mo (1 291 Mo) | 101 s | **94,1 %** | **50,0 %** | **0,653** | 1 (2,7 %) | 13,3 s / 34,9 s |
+
+Hybride + LLM consulté seulement en cas de doute : précision 83 à 85 %,
+rappel 31 à 34 %, 2 faux positifs pour les trois modèles ; latence
+moyenne 0,1 s (0.6b), 0,2 s (1.7b), 1,1 s (4b).
+
+Qwen3-4B est le meilleur LLM mesuré (F1 0,653, un seul faux positif), mais
+13 s par message en moyenne sur ce matériel : usage ponctuel seulement. Le
+gain de l'hybride reste faible (F1 0,41 → 0,49) : le LLM n'est consulté que
+sur les cas douteux et ne peut pas déclencher seul d'action protectrice.
+La mesure llama.cpp de Qwen3-4B (tableau précédent) reste interrompue ;
+celle-ci la remplace.
+
 ### Lecture
 
 - Plus gros n'est pas meilleur : le modèle de 1,5 B paramètres fait moins

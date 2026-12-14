@@ -41,6 +41,14 @@ class OllamaEngine implements GuardianInferenceEngine {
   final String model;
   final Duration timeout;
 
+  /// Raisonnement des modèles « thinking » (Qwen3…). Désactivé par défaut,
+  /// comme pour [OpenAiLocalEngine] : sortie JSON courte et latence bornée.
+  /// `null` : champ non envoyé (anciennes versions d'Ollama).
+  final bool? think;
+
+  /// Nombre maximal de jetons générés.
+  final int maxTokens;
+
   /// Portées de données autorisées. v0.2 : synthétique uniquement.
   final Set<DataScope> allowedScopes;
   final http.Client _client;
@@ -49,6 +57,8 @@ class OllamaEngine implements GuardianInferenceEngine {
     Uri? baseUri,
     this.model = 'llama3.2:3b',
     this.timeout = const Duration(seconds: 10),
+    this.think = false,
+    this.maxTokens = 200,
     this.allowedScopes = const {DataScope.synthetic},
     http.Client? client,
   })  : baseUri = baseUri ?? Uri.parse('http://127.0.0.1:11434'),
@@ -111,7 +121,8 @@ Réponds UNIQUEMENT en JSON :
               'model': model,
               'stream': false,
               'format': 'json',
-              'options': {'temperature': 0},
+              if (think != null) 'think': think,
+              'options': {'temperature': 0, 'num_predict': maxTokens},
               'messages': [
                 {'role': 'system', 'content': systemPrompt},
                 {

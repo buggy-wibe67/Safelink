@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: Apache-2.0
+# Intégration continue SafeLink : paquets Dart, client Flutter, E2EE réel
+# contre un Synapse éphémère (comptes fictifs), analyse des dépendances.
+# Aucun secret n'est utilisé ; aucun service n'est publié.
+name: SafeLink CI
+
+on:
+  push:
+    branches: [main, develop, "feature/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: [guardian_ia, safelink_family]
+    defaults:
+      run:
+        working-directory: packages/${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart analyze --fatal-infos
+      - run: dart test
+
+  client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: client/.fvmrc
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - name: Bibliothèque vodozemac pour les tests
+        run: |
+          git clone --depth 1 -b v0.9.1 https://github.com/famedly/dart-vodozemac.git /tmp/dart-vodozemac
+          mv /tmp/dart-vodozemac/rust test/rust
+          (cd test/rust && cargo build)
+      # Captures de boutique d'origine (FluffyChat) exclues : voir KNOWN_ISSUES.md.
+      - run: flutter test $(find test -name '*_test.dart' -not -path 'test/screenshots/*' | sort)
+
+  e2ee:
+    needs: client
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: client/.fvmrc
+          cache: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Bibliothèque vodozemac
+        working-directory: client
+        run: |
+          flutter pub get
+          git clone --depth 1 -b v0.9.1 https://github.com/famedly/dart-vodozemac.git /tmp/dart-vodozemac
+          mv /tmp/dart-vodozemac/rust test/rust
+          (cd test/rust && cargo build)
+      - name: Vérification E2EE réelle (Synapse éphémère, 127.0.0.1)
+        run: FLUTTER=$(which flutter) tools/e2ee/run_e2ee_check.sh
+
+  osv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google/osv-scanner-action/osv-scanner-action@v2.3.1
+        with:
+          scan-args: |-
+            --lockfile=packages/guardian_ia/pubspec.lock
+            --lockfile=packages/safelink_family/pubspec.lock
+            --lockfile=client/pubspec.lock
+        continue-on-error: true

@@ -52,7 +52,7 @@ Future<void> main(List<String> args) async {
     llm = OllamaEngine(
         baseUri: Uri.parse(u),
         model: opt('--model') ?? 'qwen2.5:0.5b',
-        timeout: const Duration(seconds: 60));
+        timeout: const Duration(seconds: 90));
     llmName = llm.id;
   } else if (opt('--openai') case final u?) {
     llm = OpenAiLocalEngine(

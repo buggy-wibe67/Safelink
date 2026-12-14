@@ -106,7 +106,7 @@ extension LocalNotificationsExtension on MatrixState {
       title: SafeLinkNotificationPrivacy.title(title),
       body: SafeLinkNotificationPrivacy.body(
         body,
-        L10n.of(context).newMessageInFluffyChat,
+        l10n.newMessageInFluffyChat,
       ),
       notificationDetails: NotificationDetails(
         linux: LinuxNotificationDetails(
